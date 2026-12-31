@@ -44,6 +44,11 @@ p{margin:0 0 20px;max-width:46ch;color:var(--soft)}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;border-top:1.5px solid var(--line)}dt,dd{margin:0;padding:9px 0;border-bottom:1.5px solid var(--line)}dt{font-weight:600;padding-right:22px}dd{color:var(--soft)}
 small a{color:var(--ink);font-weight:600}
 small{display:block;margin-top:16px;font-size:14px;color:var(--soft);max-width:52ch}
+.pow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:18px}.pow label{font-weight:600}.pow output{min-width:3em}
+input[type=range]{appearance:none;flex:1 1 150px;height:32px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--ink)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--ink)}
+.b.q[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 <section>
@@ -63,6 +68,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <dt>Focus mode</dt><dd>Words only, white on black. Swipe down and tap the letters, or find it in Settings. In focus mode a tap plays and pauses.</dd>
 <dt>Side keys</dt><dd>Play, volume up, volume down. Power is on top.</dd>
 </dl>
+<div class="pow"><label for="bat">Battery</label><input type="range" id="bat" min="1" max="100" value="82"><output for="bat" id="batv">82%</output><button class="b q" id="cable" aria-pressed="false">Plug in cable</button></div>
 <small>Demo music, covers and names are made up, and the demo podcasts and audiobooks only play a soft backing tone. Bluetooth and Wi-Fi are switches without a function here. Not affiliated with FiiO.</small>
 <small>Works well with <a href="https://github.com/stephankirchhoff/music" target="_blank" rel="noopener">Music</a>, the free music, podcast and audiobook player for Linux. It uses the same folders, tags, covers and playlists.</small>
 </section></main>
@@ -85,6 +91,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   $('size').onclick = () => { const r = $('dev').classList.toggle('real'); $('size').textContent = r ? 'Large' : 'Real size'; $('size').setAttribute('aria-pressed', r); };
   $('pick').onclick = () => $('files').click(); const load = async (l) => { if (!l.length) return; say('Reading your files'); await readFolder(l, (a, b) => say(`Reading ${a} of ${b} files`)); $('demo').hidden = demo; };
   $('files').onchange = (e) => { load(e.target.files); }; $('demo').onclick = () => { demoLibrary(); $('demo').hidden = true; say('Demo library is back.'); };
+  $('bat').oninput = () => { power.level = +$('bat').value; $('batv').textContent = power.level + '%'; };
+  $('cable').onclick = () => { power.cable = !power.cable; $('cable').setAttribute('aria-pressed', power.cable); $('cable').textContent = power.cable ? 'Unplug cable' : 'Plug in cable'; };
   function frame() {
     requestAnimationFrame(frame); if (!M) return; const p = pq.shift(); if (p) M._pointer(...p);
     if (cur) { let s = pos(); if (!cur.file && on && s >= cur.dur) { on = false; base = 0; kill(); M._w_ended(); s = pos(); } if (cur) M._set_pos(s, 0); }

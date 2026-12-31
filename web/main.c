@@ -19,7 +19,9 @@ EM_JS(void, focus_, (int on), { P.focus(on) })
 void plat_focus(bool on) { focus_(on); }
 EM_JS(int, clk, (void), { const d = new Date(); return d.getHours() * 60 + d.getMinutes() })
 void plat_load(int t, double p, bool on) { load_(t, p, on); }
-void plat_play(bool on) { plat_play_(on); } void plat_save(int t, double p, bool d) { save_(t, p, d); } void plat_like(int t, bool on) { like_(t, on); } void plat_clock(int *h, int *m) { int c = clk(); *h = c / 60; *m = c % 60; }
+void plat_play(bool on) { plat_play_(on); } void plat_save(int t, double p, bool d) { save_(t, p, d); } void plat_like(int t, bool on) { like_(t, on); } EM_JS(int, bat_, (void), { return P.battery() })
+int plat_battery(bool *c) { int v = bat_(); *c = v > 999; return v % 1000; }
+void plat_clock(int *h, int *m) { int c = clk(); *h = c / 60; *m = c % 60; }
 #define X EMSCRIPTEN_KEEPALIVE
 X void boot(void) {
   lv_init(); lv_tick_set_cb(now); fb = calloc(S * S, 4); rgba = calloc(S * S, 4); srand((unsigned)(emscripten_get_now() * 1000));

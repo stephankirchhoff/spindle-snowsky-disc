@@ -33,3 +33,4 @@ void plat_save(int track, double pos, bool done); void plat_like(int track, bool
 float plat_level(void);
 void plat_focus(bool on);             /* remember the choice */
 void plat_clock(int *h, int *m);
+int plat_battery(bool *charging);        /* percent, 0 to 100 */

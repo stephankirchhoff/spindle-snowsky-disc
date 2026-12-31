@@ -47,6 +47,7 @@ const P = window.P = {
   speed(v) { if (cur && !cur.file && on) { base = pos(); kill(); speed = v; go(); } else speed = v; if (media) media.playbackRate = v; },
   level() { if (!an) return 0; an.getByteTimeDomainData(wave); let s = 0; for (const x of wave) s += (x - 128) ** 2; return Math.min(1, Math.sqrt(s / wave.length) / 40); },
   save(t, p, d) { spots[tracks[t].key] = [Math.round(p), d]; store.set('spots', spots); }, like(t, v) { if (v) likes[tracks[t].key] = 1; else delete likes[tracks[t].key]; store.set('likes', likes); },
+  battery() { return power.level + (power.cable ? 1000 : 0); },
   focus(v) { store.set('focus', v); },
   async cover(t, size, slot) {
     const g = gen; let px; try { px = await picture(tracks[t], size); } catch { px = paint(blank, tracks[t], size); } if (g !== gen) { M._w_ready(slot); return; }
@@ -54,6 +55,7 @@ const P = window.P = {
   },
 };
 let gen = 0;
+var power = { level: 82, cable: false };   /* set with the controls on the page */
 
 /* ---------- covers ---------- */
 const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
