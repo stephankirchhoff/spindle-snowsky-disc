@@ -121,7 +121,7 @@ void ui_back(void) {
 /* ---------- clock and battery ---------- */
 #define LOW 15
 typedef struct { lv_obj_t *o, *time, *bolt, *body, *fill, *tip, *pct; bool chip; } Stat;
-static Stat stats[3]; static int batP = -1; static bool batC;
+static Stat stats[2]; static int batP = -1; static bool batC;
 static void stat_gone(lv_event_t *e) { ((Stat *)lv_event_get_user_data(e))->o = NULL; }
 static void stat_show(Stat *s) {
   if (!s->o) return; char b[16]; int h, m; uint32_t c = focus ? 0xffffff : batC ? 0x6fd08c : batP <= LOW ? 0xff7a6b : INK;
@@ -145,13 +145,13 @@ static void stat_new(int slot, lv_obj_t *p, int y, const lv_font_t *f) {   /* f:
 /* ---------- toast and ring ---------- */
 static void toast(const char *ic, const char *s) {
   lv_label_set_text(toastIco, ic); lv_label_set_text(toastTxt, s); if (focus) lv_obj_add_flag(toastIco, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(toastIco, LV_OBJ_FLAG_HIDDEN); lv_obj_set_style_bg_opa(toastBox, focus ? 255 : 215, 0); lv_obj_remove_flag(toastBox, LV_OBJ_FLAG_HIDDEN); lv_obj_update_layout(toastBox);
-  lv_obj_set_x(toastBox, (S - lv_obj_get_width(toastBox)) / 2); toastHold = lv_tick_get() + 1300; stat_show(&stats[2]);
+  lv_obj_set_x(toastBox, (S - lv_obj_get_width(toastBox)) / 2); toastHold = lv_tick_get() + 1300; stat_show(&stats[1]);
 }
 static void battery(void) {   /* notes at 15, 10 and 5 percent, and when the cable goes in */
   static int told = 100; static bool ready; bool c = false; int p = plat_battery(&c); char b[32]; if (!ready || p != batP || c != batC) {
     if (c && !batC && ready) { sprintf(b, "Charging, %d%%", p); toast(IF_LIGHTNING, b); }
     if (c || p > LOW) told = 100; else { int step = p <= 5 ? 5 : p <= 10 ? 10 : LOW; if (step < told) { told = step; sprintf(b, "Battery low, %d%%", p); toast(IB_BATTERY_LOW, b); } }
-    batP = p; batC = c; ready = true; for (int i = 0; i < 3; i++) stat_show(&stats[i]);
+    batP = p; batC = c; ready = true; for (int i = 0; i < 2; i++) stat_show(&stats[i]);
   }
 }
 static void ring_show(void) {
@@ -562,7 +562,7 @@ static void np_open(void) {
   lv_obj_set_style_bg_opa(N.play, 255, 0); lv_obj_set_style_text_color(lv_obj_get_child(N.play, 0), HEX(BG), 0); N.time = textC(N.ctl, &f18, INK, 318, 160, ""); lv_obj_set_style_text_opa(N.time, 215, 0);
   }
   N.full = false; N.scrub = focus ? box(p->o, 30, 44, 300, 164) : box(p->o, 90, 70, 180, 64); fill(N.scrub, 0x000000, focus ? 255 : 170, focus ? 0 : 32); lv_obj_center(text(N.scrub, &f40, INK, "")); lv_obj_add_flag(N.scrub, LV_OBJ_FLAG_HIDDEN);
-  stat_new(2, p->o, 13, NULL);
+  stat_new(1, p->o, 13, NULL);
   N.open = true; Track *k = &T[t]; N.g = k->g; if (focus) { q_words(k); np_labels(); } else {
   put(N.t, k->title); put(N.a, k->kind == K_MUSIC ? k->artist : k->album); int s = cov(k->g, C_FULL); if (s >= 0) { palette(C[s].px, N.want); memcpy(N.c, N.want, sizeof N.c); }
   np_labels(); np_compose(); }
@@ -586,9 +586,9 @@ static void sh_icons(void) {
   lv_obj_set_style_text_color(shVi, HEX(volume > 13 ? BG : INK), 0); lv_obj_set_style_text_color(shBi, HEX(bright > 17 ? BG : INK), 0); }
 static void shade_sync(void) {
   sh_icons();
-  stat_show(&stats[1]); lv_obj_set_style_text_font(stats[1].time, focus ? &f22 : &f28, 0); lv_slider_set_value(shVol, volume, LV_ANIM_OFF); lv_slider_set_value(shBri, bright, LV_ANIM_OFF);
+  stat_show(&stats[0]); lv_obj_set_style_text_font(stats[0].time, focus ? &f22 : &f28, 0); lv_slider_set_value(shVol, volume, LV_ANIM_OFF); lv_slider_set_value(shBri, bright, LV_ANIM_OFF);
   lv_obj_t *o[] = { shBt, shWifi, shSleep, shFocus }; bool on[] = { bt, wifi, sleepMin > 0, focus }; static const char *W[] = { "Bluetooth", "Wi-Fi", "Sleep", "Focus" }, *I[] = { IB_BLUETOOTH, IB_WIFI_HIGH, IB_MOON, IB_TEXT_AA };
-  lv_obj_set_style_bg_color(shade, HEX(BG), 0); lv_obj_t *sl[] = { shVol, shBri }; lv_obj_set_y(stats[1].o, focus ? 18 : 30);
+  lv_obj_set_style_bg_color(shade, HEX(BG), 0); lv_obj_t *sl[] = { shVol, shBri }; lv_obj_set_y(stats[0].o, focus ? 18 : 30);
   for (int i = 0; i < 2; i++) { lv_obj_set_style_bg_color(sl[i], HEX(focus ? 0x262626 : CARD), 0); lv_obj_set_y(sl[i], (focus ? 172 : 160) + i * (focus ? 62 : 64)); }
   for (int i = 0; i < 4; i++) {
     lv_obj_t *l = lv_obj_get_child(o[i], 0);
@@ -635,13 +635,13 @@ void ui_cover_ready(int k) {
 }
 static void refresh_all(void) { if (sp >= 0 && st[sp].refresh) st[sp].refresh(&st[sp]); chrome(); }
 static void slow(lv_timer_t *t) {
-  static int beat; battery(); if (++beat % 10 == 0) for (int i = 0; i < 3; i++) stat_show(&stats[i]);
+  static int beat; battery(); if (++beat % 10 == 0) for (int i = 0; i < 2; i++) stat_show(&stats[i]);
   (void)t; static int last = -2; static bool lp; int c = cur(); if (c != last) { last = c; np_track(); if (sp >= 0 && !st[sp].player) refresh_all(); else chrome(); }
   ring_show(); np_labels(); if (lp != playing) { lp = playing; if (sp >= 0 && !st[sp].player) refresh_all(); }
-  if (toastHold && lv_tick_get() > toastHold) { toastHold = 0; lv_obj_add_flag(toastBox, LV_OBJ_FLAG_HIDDEN); stat_show(&stats[2]); }
+  if (toastHold && lv_tick_get() > toastHold) { toastHold = 0; lv_obj_add_flag(toastBox, LV_OBJ_FLAG_HIDDEN); stat_show(&stats[1]); }
   if (sleepMin && lv_tick_get() > sleepAt) { sleepMin = 0; if (playing) q_toggle(); if (screenOn) ui_key_power(); }
 }
-static void home(void) { VL *v = vlist(NULL, 5, 84, home_bind, home_click, 0); textC(v->head, &f28, INK, 44, 200, "Library"); stat_new(0, v->head, 15, &f18); }
+static void home(void) { VL *v = vlist(NULL, 5, 84, home_bind, home_click, 0); textC(v->head, &f28, INK, 36, 200, "Library"); }
 static void settle(void) { lv_anim_delete(st[sp].o, xcb); lv_obj_set_x(st[sp].o, 0); pushed(NULL); }
 static void bopa(void *o, int32_t v) { lv_obj_set_style_bg_opa(o, v, 0); }
 /* The pages are built anew in the other look, behind a short fade from black. */
@@ -670,7 +670,7 @@ void ui_init(void) {
   ring = lv_arc_create(s); lv_obj_remove_style_all(ring); lv_obj_set_pos(ring, 0, 0); lv_obj_set_size(ring, S, S); lv_arc_set_rotation(ring, 270); lv_arc_set_bg_angles(ring, 0, 360); lv_arc_set_range(ring, 0, 1000); lv_obj_remove_flag(ring, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_set_style_pad_all(ring, 3, 0); lv_obj_set_style_arc_width(ring, 6, 0); lv_obj_set_style_arc_color(ring, HEX(0xffffff), 0); lv_obj_set_style_arc_opa(ring, 38, 0); lv_obj_set_style_arc_width(ring, 6, LV_PART_INDICATOR); lv_obj_set_style_arc_rounded(ring, true, LV_PART_INDICATOR); lv_obj_set_style_arc_opa(ring, 255, LV_PART_INDICATOR);
   rimLetter = box(s, 130, 130, 100, 100); fill(rimLetter, CARD, 255, 24); lv_obj_center(text(rimLetter, &f40, INK, "A")); lv_obj_add_flag(rimLetter, LV_OBJ_FLAG_HIDDEN);
-  shade = box(s, 0, -S, S, S); fill(shade, BG, 255, 0); swipe(shade, 2); bool c0; batP = plat_battery(&c0); stat_new(1, shade, 30, &f28);
+  shade = box(s, 0, -S, S, S); fill(shade, BG, 255, 0); swipe(shade, 2); bool c0; batP = plat_battery(&c0); stat_new(0, shade, 30, &f28);
   shBt = iconbtn(shade, 100, 108, 66, &i24, IB_BLUETOOTH, sh_btn, (void *)0); shWifi = iconbtn(shade, 180, 108, 66, &i24, IB_WIFI_HIGH, sh_btn, (void *)1); shSleep = iconbtn(shade, 260, 108, 66, &i24, IB_MOON, sh_btn, (void *)2); lv_obj_set_style_bg_opa(shBt, 255, 0); lv_obj_set_style_bg_opa(shWifi, 255, 0); lv_obj_set_style_bg_opa(shSleep, 255, 0);
   shFocus = iconbtn(shade, 300, 108, 62, &i24, IB_TEXT_AA, sh_btn, (void *)4); lv_obj_set_style_bg_opa(shFocus, 255, 0); swipe(shFocus, 2);
   shVol = pill(160, 0, IB_SPEAKER_HIGH); shBri = pill(224, 5, IB_SUN); shGear = iconbtn(shade, 180, 316, 60, &i24, IB_GEAR_SIX, sh_btn, (void *)3); lv_obj_add_flag(shade, LV_OBJ_FLAG_HIDDEN); swipe(shBt, 2); swipe(shWifi, 2); swipe(shSleep, 2); swipe(shGear, 2);

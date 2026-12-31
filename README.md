@@ -14,7 +14,7 @@ A spindle is the pin in the middle of a turntable that the record turns around.
 - **Albums** you flip through like records.
 - **Podcasts and audiobooks** in their own places. They remember where you stopped and have playback speed.
 - **Focus mode:** white on black, words and one moving line, no covers or icons.
-- **Battery:** percent next to the clock, a note when it runs low, and a charging sign.
+- **Battery:** percent next to the clock in quick settings, a note when it runs low, and a charging sign.
 - Playlists, Favourites, Up next, shuffle, repeat, equalizer, sleep timer, and a letter jump for long lists.
 
 ## Works well with Music
