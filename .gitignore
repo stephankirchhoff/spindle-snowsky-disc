@@ -1,0 +1,12 @@
+build/
+lvgl/
+tools/node_modules/
+tools/tmp/
+.DS_Store
+# never commit firmware or real music
+*.img
+*.bin
+*.ubi
+*.mp3
+*.flac
+*.m4a

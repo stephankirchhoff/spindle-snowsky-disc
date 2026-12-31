@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Stephan Kirchhoff -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spindle</title>
+<meta name="claude:search" content="A working prototype of a music player interface for a small round touchscreen player. Click, swipe and turn the rim of the drawn device to browse albums, podcasts, audiobooks and playlists, use its side buttons, switch to a text-only white on black focus mode, and load a music folder from the computer. Black device on a flat periwinkle page. Also known as a DAP firmware demo.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8a97ff,#272d66);--ink:light-dark(#111214,#f1f2ff);--soft:light-dark(#262b57,#c0c6f5);--line:light-dark(#6f7ce6,#404890);--btn:light-dark(#111214,#f1f2ff);--btnink:light-dark(#fff,#1b1f4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1180px;margin:auto;padding:32px clamp(16px,4vw,48px)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);align-content:start;padding-top:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+#dev{--s:min(400px,34vw,58vh);position:relative;width:calc(var(--s)*1.36);aspect-ratio:1;margin:auto;touch-action:none}
+#dev.real{--s:173px}
+@media(max-width:820px){#dev{--s:min(380px,78vw);width:calc(var(--s)*1.14)}#dev.real{width:257px}}
+#shell{position:absolute;inset:0;border-radius:15%;background:linear-gradient(150deg,#3a3c42,#1b1c20 46%,#101114);box-shadow:inset 0 0 0 1.5px #53565e,inset 0 0 0 7px #17181b,0 34px 50px -22px #0009}
+#bez{position:absolute;inset:0;margin:auto;width:calc(var(--s) + 18px);height:calc(var(--s) + 18px);border-radius:50%;background:#050506;box-shadow:0 0 0 1px #3b3d44}
+#scr{position:absolute;inset:0;margin:auto;width:var(--s);height:var(--s);border-radius:50%;display:block;background:#111214;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.key{position:absolute;z-index:0;border:0;background:#2b2d33;padding:0;box-shadow:inset 0 0 0 1px #55585f}.key:active{background:#6b6f79}.key::after{content:"";position:absolute;inset:-12px}
+#k-power{top:-9px;right:17%;width:15%;height:12px;border-radius:5px 5px 0 0}
+.side{right:-9px;width:12px;border-radius:0 5px 5px 0;height:13%}#k-play{top:24%}#k-up{top:44%}#k-down{top:59%}
+#load0{position:absolute;inset:0;display:grid;place-items:center;color:#a4a6ae;pointer-events:none}
+</style>
+<section id="dev" aria-label="The player">
+<button class="key" id="k-power" aria-label="Power button: screen on or off" title="Power: screen on or off"></button>
+<button class="key side" id="k-play" aria-label="Play button" title="Play or pause"></button>
+<button class="key side" id="k-up" aria-label="Volume up" title="Volume up"></button>
+<button class="key side" id="k-down" aria-label="Volume down" title="Volume down"></button>
+<div id="shell"></div><div id="bez"></div><canvas id="scr" width="360" height="360" tabindex="0" aria-label="Round touchscreen. Arrow keys flip and change songs, Space plays, Escape goes back."></canvas><div id="load0">Starting</div>
+</section>
+<style>
+h1{font-size:clamp(34px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px;letter-spacing:-.02em}
+p{margin:0 0 20px;max-width:46ch;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.b{min-height:46px;border-radius:23px;padding:0 20px;border:0;background:var(--btn);color:var(--btnink);font-weight:600;display:inline-flex;align-items:center}
+.b.q{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#msg{min-height:24px;font-size:15px;margin-bottom:18px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;border-top:1.5px solid var(--line)}dt,dd{margin:0;padding:9px 0;border-bottom:1.5px solid var(--line)}dt{font-weight:600;padding-right:22px}dd{color:var(--soft)}
+small a{color:var(--ink);font-weight:600}
+small{display:block;margin-top:16px;font-size:14px;color:var(--soft);max-width:52ch}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<section>
+<h1>Spindle</h1>
+<p>A custom interface for the FiiO Snowsky Disc. Use it like the real screen: tap, swipe and turn. The mouse works as your finger.</p>
+<div class="acts"><button class="b" id="pick">Load my music folder</button><button class="b q" id="size" aria-pressed="false">Real size</button><button class="b q" id="demo" hidden>Back to demo</button></div>
+<input type="file" id="files" webkitdirectory multiple tabindex="-1" aria-hidden="true">
+<div id="msg" role="status">Your files are only read in this tab. Nothing is uploaded.</div>
+<dl>
+<dt>Turn the rim</dt><dd>Move through the song</dd>
+<dt>Tap the cover</dt><dd>Show only the cover, tap again to bring the buttons back</dd>
+<dt>Double tap</dt><dd>Add to Favourites</dd>
+<dt>Swipe sideways</dt><dd>Next or previous song</dd>
+<dt>Swipe up</dt><dd>Up next, shuffle, repeat</dd>
+<dt>Swipe down</dt><dd>Quick settings</dd>
+<dt>From left edge</dt><dd>Back (or Escape)</dd>
+<dt>Focus mode</dt><dd>Words only, white on black. Swipe down and tap the letters, or find it in Settings. In focus mode a tap plays and pauses.</dd>
+<dt>Side keys</dt><dd>Play, volume up, volume down. Power is on top.</dd>
+</dl>
+<small>Demo music, covers and names are made up, and the demo podcasts and audiobooks only play a soft backing tone. Bluetooth and Wi-Fi are switches without a function here. Not affiliated with FiiO.</small>
+<small>Works well with <a href="https://github.com/stephankirchhoff/music" target="_blank" rel="noopener">Music</a>, the free music, podcast and audiobook player for Linux. It uses the same folders, tags, covers and playlists.</small>
+</section></main>
+<script src="disc.js"></script>
+<script src="host.js"></script>
+<script>
+{
+  const $ = (i) => document.getElementById(i), scr = $('scr'), g = scr.getContext('2d'), img = g.createImageData(360, 360); say = (s) => { $('msg').textContent = s; };
+  const at = (e) => { const r = scr.getBoundingClientRect(); return [Math.max(0, Math.min(359, (e.clientX - r.left) * 360 / r.width)) | 0, Math.max(0, Math.min(359, (e.clientY - r.top) * 360 / r.height)) | 0]; };
+  /* pointer steps are queued, so a quick tap is never lost between two pictures */
+  const pq = []; let down = false;
+  scr.addEventListener('pointerdown', (e) => { if (e.button) return; audio(); scr.setPointerCapture(e.pointerId); down = true; pq.push([...at(e), 1]); });
+  scr.addEventListener('pointermove', (e) => { if (!down) return; const p = [...at(e), 1], l = pq[pq.length - 1]; if (l && l[2] && pq.length > 1) pq[pq.length - 1] = p; else pq.push(p); });
+  for (const n of ['pointerup', 'pointercancel']) scr.addEventListener(n, (e) => { if (down) { down = false; pq.push([...at(e), 0]); } });
+  let acc = 0, wl = 0; scr.addEventListener('wheel', (e) => { e.preventDefault(); acc += e.deltaY; const n = performance.now(); if (Math.abs(acc) > 40 && n - wl > 70) { M._w_wheel(Math.sign(acc)); acc = 0; wl = n; } }, { passive: false });
+  scr.addEventListener('contextmenu', (e) => { e.preventDefault(); M._w_back(); });
+  const key = (id, fn, rep) => { const b = $(id); let t; b.addEventListener('pointerdown', () => { audio(); fn(); if (rep) t = setTimeout(() => { t = setInterval(fn, 90); }, 400); }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(n, () => { clearTimeout(t); clearInterval(t); }); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); audio(); fn(); } }); };
+  key('k-power', () => M._w_power()); key('k-play', () => M._w_play()); key('k-up', () => M._w_vol(1), 1); key('k-down', () => M._w_vol(-1), 1);
+  addEventListener('keydown', (e) => { if (!M) return; if (e.key === 'Escape') M._w_back(); else if (document.activeElement === scr || document.activeElement === document.body) { if (e.key === ' ') { audio(); M._w_play(); } else if (e.key === 'ArrowDown') M._w_wheel(1); else if (e.key === 'ArrowUp') M._w_wheel(-1); else return; e.preventDefault(); } });
+  $('size').onclick = () => { const r = $('dev').classList.toggle('real'); $('size').textContent = r ? 'Large' : 'Real size'; $('size').setAttribute('aria-pressed', r); };
+  $('pick').onclick = () => $('files').click(); const load = async (l) => { if (!l.length) return; say('Reading your files'); await readFolder(l, (a, b) => say(`Reading ${a} of ${b} files`)); $('demo').hidden = demo; };
+  $('files').onchange = (e) => { load(e.target.files); }; $('demo').onclick = () => { demoLibrary(); $('demo').hidden = true; say('Demo library is back.'); };
+  function frame() {
+    requestAnimationFrame(frame); if (!M) return; const p = pq.shift(); if (p) M._pointer(...p);
+    if (cur) { let s = pos(); if (!cur.file && on && s >= cur.dur) { on = false; base = 0; kill(); M._w_ended(); s = pos(); } if (cur) M._set_pos(s, 0); }
+    const o = M._tick(); if (o) { img.data.set(M.HEAPU8.subarray(o, o + 518400)); g.putImageData(img, 0, 0); }
+  }
+  DiscModule().then(async (m) => { M = m; try { await Promise.race([document.fonts.load('600 40px "Instrument Sans"'), new Promise((r) => setTimeout(r, 1500))]); } catch {} M._boot(); M._w_focus((store.get('focus') ?? store.get('quiet')) ? 1 : 0); demoLibrary(); $('load0').remove(); frame(); }).catch((e) => { $('load0').textContent = 'This browser could not start it'; console.error(e); });
+}
+</script></body></html>
